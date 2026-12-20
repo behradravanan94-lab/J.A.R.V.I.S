@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#020914">
+<title>JARVIS Ultimate | ChatGPT</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#020914;color:#d9faff;
+font-family:Tahoma,Arial,sans-serif;
+min-height:100vh;overflow-x:hidden;
+}
+header{
+text-align:center;padding:24px 10px;
+border-bottom:1px solid #087d9c;
+}
+header h1{
+font-family:Arial;font-size:34px;
+letter-spacing:7px;color:#65eaff;
+text-shadow:0 0 20px #00bfff;
+margin:5px;
+}
+header p{color:#7cbdcf;font-size:12px}
+.container{max-width:850px;margin:auto;padding:18px}
+.panel{
+background:linear-gradient(145deg,#071d2b,#03101c);
+border:1px solid #087d9c;
+border-radius:16px;padding:20px;
+margin-bottom:16px;
+box-shadow:0 0 18px #007b9c25;
+}
+.orb{
+width:170px;height:170px;border-radius:50%;
+margin:25px auto;
+border:2px solid #40dfff;
+box-shadow:0 0 25px #00bfff, inset 0 0 30px #007dba;
+display:flex;align-items:center;justify-content:center;
+animation:pulse 3s infinite;
+}
+.orb span{font-size:35px;color:#7cecff;font-family:Arial}
+@keyframes pulse{
+50%{box-shadow:0 0 45px #00d9ff,inset 0 0 40px #007dba}
+}
+.status{text-align:center;color:#72eaff;font-size:13px}
+h2{font-size:16px;color:#62e8ff}
+button{
+background:#07334a;color:#8ceeff;
+border:1px solid #16bce5;border-radius:10px;
+padding:13px 17px;margin:5px;
+font-size:13px;cursor:pointer;
+}
+button:active{background:#087d9c}
+input{
+width:100%;padding:14px;background:#020c16;
+border:1px solid #087d9c;border-radius:10px;
+color:white;font-size:14px;margin:8px 0;
+}
+#chat{
+height:230px;overflow:auto;background:#020b14;
+padding:12px;border-radius:10px;
+font-size:13px;line-height:2;
+}
+.msg{margin:8px 0;padding:9px;border-radius:8px}
+.user{background:#10364b}
+.ai{background:#082330;color:#82edff}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.info{font-size:12px;color:#8cb8c9}
+footer{text-align:center;padding:20px;color:#497d91;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+<h1>CHATGPT</h1>
+<p>J.A.R.V.I.S — ADVANCED AI INTERFACE</p>
+</header>
+
+<div class="container">
+<div class="panel">
+<div class="orb"><span>J.A.R.V.I.S</span></div>
+<div class="status" id="status">SYSTEM ONLINE — INTERFACE READY</div>
+</div>
+
+<div class="panel">
+<h2>◈ ارتباط با دستیار</h2>
+<div id="chat">
+<div class="msg ai">سلام! من رابط JARVIS هستم. آماده دریافت دستورات تو هستم.</div>
+</div>
+<input id="message" placeholder="دستور خود را وارد کن...">
+<button onclick="send()">ارسال دستور</button>
+<button onclick="listen()">🎙 صحبت با جارویس</button>
+<button onclick="stopVoice()">توقف صدا</button>
+</div>
+
+<div class="panel">
+<h2>◈ سیستم و امکانات</h2>
+<div class="grid">
+<button onclick="camera()">📷 فعال‌سازی دوربین</button>
+<button onclick="closeCamera()">بستن دوربین</button>
+<button onclick="showBattery()">🔋 وضعیت باتری</button>
+<button onclick="fullscreen()">⛶ تمام صفحه</button>
+</div>
+<video id="video" autoplay playsinline
+style="width:100%;border-radius:10px;margin-top:12px;display:none">
+</video>
+<div id="systemInfo" class="info"></div>
+</div>
+
+<div class="panel">
+<h2>◈ وضعیت رابط</h2>
+<p class="info">هسته رابط: فعال</p>
+<p class="info">رابط صوتی: وابسته به پشتیبانی مرورگر</p>
+<p class="info">دوربین: با اجازه کاربر</p>
+<p class="info">اتصال هوش مصنوعی: هنوز متصل نشده</p>
+</div>
+</div>
+
+<footer>JARVIS ULTIMATE • PERSONAL AI INTERFACE</footer>
+
+<script>
+const chat=document.getElementById("chat");
+const statusText=document.getElementById("status");
+
+function add(text,type){
+let d=document.createElement("div");
+d.className="msg "+type;
+d.textContent=text;
+chat.appendChild(d);
+chat.scrollTop=chat.scrollHeight;
+}
+
+function speak(text){
+if(!("speechSynthesis" in window))return;
+speechSynthesis.cancel();
+let u=new SpeechSynthesisUtterance(text);
+u.lang="fa-IR";
+speechSynthesis.speak(u);
+}
+
+function send(){
+let input=document.getElementById("message");
+let text=input.value.trim();
+if(!text)return;
+add(text,"user");
+input.value="";
+let answer="دستور دریافت شد. برای اجرای این قابلیت باید موتور هوش مصنوعی و دسترسی مربوطه متصل شود.";
+if(text.includes("سلام"))answer="سلام! سیستم JARVIS آماده است.";
+else if(text.includes("نام"))answer="من JARVIS هستم.";
+else if(text.includes("ساعت"))answer="زمان دستگاه: "+new Date().toLocaleTimeString("fa-IR");
+else if(text.includes("تاریخ"))answer="تاریخ دستگاه: "+new Date().toLocaleDateString("fa-IR");
+setTimeout(()=>{
+add(answer,"ai");
+speak(answer);
+},400);
+}
+
+document.getElementById("message")
+.addEventListener("keydown",e=>{
+if(e.key==="Enter")send();
+});
+
+function listen(){
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){
+add("تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود.","ai");
+return;
+}
+let r=new SR();
+r.lang="fa-IR";
+r.onstart=()=>statusText.textContent="LISTENING...";
+r.onresult=e=>{
+document.getElementById("message").value=
+e.results[0][0].transcript;
+send();
+};
+r.onerror=()=>statusText.textContent="VOICE ERROR";
+r.onend=()=>statusText.textContent="SYSTEM ONLINE";
+r.start();
+}
+
+function stopVoice(){
+if("speechSynthesis" in window)speechSynthesis.cancel();
+statusText.textContent="VOICE STOPPED";
+}
+
+let stream=null;
+async function camera(){
+try{
+stream=await navigator.mediaDevices.getUserMedia({
+video:true,audio:false
+});
+let v=document.getElementById("video");
+v.srcObject=stream;
+v.style.display="block";
+add("دوربین فعال شد.","ai");
+}catch(e){
+add("دسترسی دوربین ممکن نشد. مجوز و HTTPS را بررسی کن.","ai");
+}
+}
+
+function closeCamera(){
+if(stream)stream.getTracks().forEach(t=>t.stop());
+stream=null;
+document.getElementById("video").srcObject=null;
+document.getElementById("video").style.display="none";
+add("دوربین بسته شد.","ai");
+}
+
+async function showBattery(){
+if(!navigator.getBattery){
+add("اطلاعات باتری توسط مرورگر پشتیبانی نمی‌شود.","ai");
+return;
+}
+let b=await navigator.getBattery();
+let s="شارژ باتری: "+Math.round(b.level*100)+" درصد";
+document.getElementById("systemInfo").textContent=s;
+add(s,"ai");
+}
+
+function fullscreen(){
+if(!document.fullscreenElement)
+document.documentElement.requestFullscreen?.();
+else document.exitFullscreen?.();
+}
+</script>
+</body>
+</html>
